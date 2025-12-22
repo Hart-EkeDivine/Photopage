@@ -1,60 +1,98 @@
-// PRELOADER
-window.onload = () => {
-  document.getElementById("preloader").style.display = "none";
-};
+$(document).ready(function () {
 
-const slides = document.querySelectorAll(".slideshow img");
-let index = 0;
-
-setInterval(() => {
-  slides[index].classList.remove("active");
-  index = (index + 1) % slides.length;
-  slides[index].classList.add("active");
-}, 4000);
+  /* ==========================
+     PRELOADER
+  ========================== */
+  $("#preloader").fadeOut(600);
 
 
-const images = [
-  "img1.jpg",
-  "img2.jpg",
-  "img3.jpg",
-  "img4.jpg",
-  "img5.jpg",
-  "img6.jpg"
-];
+  /* ==========================
+     SLIDESHOW / HERO ROTATION
+  ========================== */
+  const slides = $(".slideshow img");
+  let currentSlide = 0;
 
-const gallery = document.getElementById("gallery");
+  setInterval(() => {
+    slides.eq(currentSlide).removeClass("active");
+    currentSlide = (currentSlide + 1) % slides.length;
+    slides.eq(currentSlide).addClass("active");
+  }, 4000);
 
 
-images.forEach(img => {
-  const image = document.createElement("img");
-  image.src = img;
-  image.onclick = () => openModal(img);
-  gallery.appendChild(image);
+  /* ==========================
+     GALLERY DATA
+  ========================== */
+  const images = [
+    "img1.jpg",
+    "img2.jpg",
+    "img3.jpg",
+    "img4.jpg",
+    "img5.jpg",
+    "img6.jpg"
+  ];
+
+  const gallery = $("#gallery");
+
+  images.forEach(img => {
+    const card = `
+      <div class="col-lg-4 col-md-6 mb-4 gallery-card">
+        <img src="${img}" class="img-fluid" data-src="${img}">
+      </div>
+    `;
+    gallery.append(card);
+  });
+
+
+  /* ==========================
+     IMAGE MODAL (VIEW + DOWNLOAD)
+  ========================== */
+  $("#gallery").on("click", "img", function () {
+    const src = $(this).data("src");
+    $("#modalImage").attr("src", src);
+    $("#downloadBtn").attr("href", src);
+    $("#modal").fadeIn(300);
+  });
+
+  $("#modal").on("click", function () {
+    $(this).fadeOut(300);
+  });
+
+
+  /* ==========================
+     SEARCH FILTER
+  ========================== */
+  $("#searchInput").on("input", function () {
+    const value = $(this).val().toLowerCase();
+
+    $("#gallery img").each(function () {
+      const imgSrc = $(this).attr("src").toLowerCase();
+      $(this).parent().toggle(imgSrc.includes(value));
+    });
+  });
+
+
+  /* ==========================
+     DARK MODE TOGGLE
+  ========================== */
+  $("#darkToggle").on("click", function () {
+    $("body").toggleClass("dark");
+
+    $(this).text(
+      $("body").hasClass("dark")
+        ? "☀️ Light Mode"
+        : "🌙 Dark Mode"
+    );
+  });
+
 });
 
-document.getElementById("searchInput").addEventListener("input", e => {
-  const value = e.target.value.toLowerCase();
-  document.querySelectorAll(".gallery img").forEach(img => {
-    img.style.display = img.src.toLowerCase().includes(value)
-      ? "block"
-      : "none";
+$(window).on("load", function () {
+  $(".photo-section").each(function (i) {
+    $(this)
+      .delay(200 * i)
+      .queue(function (next) {
+        $(this).addClass("show");
+        next();
+      });
   });
 });
-
-
-const modal = document.getElementById("modal");
-const modalImage = document.getElementById("modalImage");
-const downloadBtn = document.getElementById("downloadBtn");
-
-function openModal(src) {
-  modal.style.display = "flex";
-  modalImage.src = src;
-  downloadBtn.href = src;
-}
-
-modal.onclick = () => modal.style.display = "none";
-
-
-document.getElementById("darkToggle").onclick = () => {
-  document.body.classList.toggle("dark");
-};
